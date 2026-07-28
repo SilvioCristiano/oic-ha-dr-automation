@@ -1,0 +1,17 @@
+name: OIC DR metadata synchronization
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synchronize metadata
+        env:
+          OIC_EXPORT_URL: ${{ secrets.OIC_EXPORT_URL }}
+          OIC_IMPORT_URL: ${{ secrets.OIC_IMPORT_URL }}
+          OIC_ACCESS_TOKEN: ${{ secrets.OIC_ACCESS_TOKEN }}
+        run: bash scripts/oic/sync-metadata.sh

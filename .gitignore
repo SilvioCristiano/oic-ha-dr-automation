@@ -8,3 +8,5 @@ tfplan
 crash.log
 *.pem
 *.key
+*.inspect.ndjson
+~$*.pptx

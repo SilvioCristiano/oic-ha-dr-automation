@@ -19,6 +19,13 @@ module "primary_oic" {
   certificate_secret_ocid = var.certificate_secret_ocid dr_enabled = true network_endpoint_type = "PUBLIC"
   providers = { oci = oci }
 }
+module "secondary_oic" {
+  count = var.dr_mode == "customer_managed" ? 1 : 0
+  source = "../../modules/oic" compartment_ocid = var.compartment_ocid display_name = "${var.oic_display_name}-secondary"
+  message_packs = var.oic_message_packs allowed_cidrs = var.oic_allowed_cidrs custom_hostname = var.custom_hostname
+  certificate_secret_ocid = var.certificate_secret_ocid dr_enabled = false network_endpoint_type = "PUBLIC"
+  providers = { oci = oci.secondary }
+}
 # Oracle-managed DR creates/attaches the paired standby. The data source exposes its OCID and role.
 data "oci_integration_integration_instance" "primary" { integration_instance_id = module.primary_oic.id }
 module "dns" {
@@ -26,5 +33,5 @@ module "dns" {
   hostname = var.custom_hostname target = data.oci_integration_integration_instance.primary.custom_endpoint[0].alias
   providers = { oci = oci }
 }
-module "monitoring" { source = "../../modules/monitoring" compartment_ocid = var.compartment_ocid topic_id = module.notifications.topic_id oic_id = module.primary_oic.id providers = { oci = oci } }
+module "monitoring" { source = "../../modules/monitoring" compartment_ocid = var.compartment_ocid topic_id = module.notifications.topic_id oic_id = module.primary_oic.id alarm_queries = var.oic_alarm_queries providers = { oci = oci } }
 module "dr" { source = "../../modules/dr" primary_oic_ocid = module.primary_oic.id secondary_region = var.secondary_region dns_record_ocid = module.dns.record_id providers = { oci = oci } }

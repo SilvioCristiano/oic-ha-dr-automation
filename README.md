@@ -66,13 +66,13 @@ terraform apply tfplan
 
 Após o apply, valide CNAME, certificado, endpoint de front-end (customer-managed), Private Endpoints nas duas regiões, alarmes e conectividade a cada dependência privada.
 
-## Executando no Eclipse
+## Executando no VS Code
 
-1. Importe o diretório `project/` como **General > Existing Projects into Workspace**.
-2. Instale suporte HCL/Terraform opcional e mantenha Terraform/OCI CLI no `PATH` do terminal integrado.
-3. Execute a sequência de configuração rápida em `terraform/envs/prod`.
-4. Execute scripts em `scripts/cli` ou `scripts/rest` com `bash` e variáveis de ambiente no terminal.
-5. Não armazene secrets em Run Configurations, histórico ou `.tfvars` versionado; use pipeline seguro e OCI Vault.
+1. Abra o diretório `project/` em **File > Open Folder**.
+2. Instale a extensão **HashiCorp Terraform** e mantenha Terraform/OCI CLI disponíveis no `PATH` do terminal integrado.
+3. Abra o terminal integrado em `terraform/envs/prod` e execute a sequência de Configuração rápida.
+4. Execute os scripts em `scripts/cli` ou `scripts/rest` com `bash` e variáveis de ambiente definidas no terminal.
+5. Não armazene secrets em configurações de execução, histórico ou `.tfvars` versionado; use pipeline seguro e OCI Vault.
 
 ## Variáveis de configuração
 
@@ -127,6 +127,8 @@ Fluxo padrão: **Monitoring → Alarm → Notifications → e-mail/PagerDuty/Sla
 
 O alarme do módulo é base: confirme na tenancy os nomes reais de métricas/dimensões antes de produção. Defina janela, severidade, supressão, destino e URL do runbook para cada sinal. Exporte logs/histórico para Object Storage conforme a política de retenção.
 
+Para `oic_alarm_queries`, forneça somente queries confirmadas no Console. O projeto agora cria um log group e um alarme por entrada do mapa; não inventa métricas para sinais que a tenancy não expõe.
+
 ## Failover e failback
 
 1. Declare o incidente, congele mudanças e registre estado/OCIDs. Não corte por um único alarme.
@@ -149,6 +151,14 @@ bash ../../../scripts/cli/failover.sh
 ```
 
 O script muda apenas DNS e confirma resolução; a promoção deve ser executada pela ação Oracle compatível com o modelo de DR.
+
+Use `scripts/cli/failback.sh` com `PRIMARY_CNAME` para o retorno aprovado. Antes de qualquer corte, `scripts/cli/validate-private-endpoints.sh` confere a condição de rede e orienta a verificação obrigatória dos Private Endpoints nas duas instâncias OIC.
+
+## Sincronização CI/CD
+
+Para customer-managed DR, o workflow `.github/workflows/oic-dr-sync.yml` executa a cada 30 minutos e pode ser disparado manualmente. Ele exige `OIC_EXPORT_URL`, `OIC_IMPORT_URL` e `OIC_ACCESS_TOKEN` como GitHub Secrets. O endpoint exato de exportação/importação deve ser preenchido com a API aprovada da versão OIC em uso.
+
+`scripts/oic/sync-scheduled-parameters.sh` aplica parâmetros agendados da região ativa na standby. Execute-o em pipeline protegido e revise valores após o failover para evitar reprocessamento.
 
 ## Troubleshooting
 
