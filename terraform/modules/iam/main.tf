@@ -1,0 +1,4 @@
+variable "compartment_ocid" { type = string }
+variable "name" { type = string }
+resource "oci_identity_dynamic_group" "automation" { compartment_id = var.compartment_ocid name = var.name description = "CI/CD automation identity" matching_rule = "ALL {resource.type = 'devopsdeploypipeline'}" }
+resource "oci_identity_policy" "automation" { compartment_id = var.compartment_ocid name = "${var.name}-least-privilege" description = "Scope permissions further for the target tenancy." statements = ["Allow dynamic-group ${oci_identity_dynamic_group.automation.name} to manage integration-instance in compartment id ${var.compartment_ocid}", "Allow dynamic-group ${oci_identity_dynamic_group.automation.name} to use vaults in compartment id ${var.compartment_ocid}", "Allow dynamic-group ${oci_identity_dynamic_group.automation.name} to read secret-bundles in compartment id ${var.compartment_ocid}"] }

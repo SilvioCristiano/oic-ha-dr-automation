@@ -1,0 +1,9 @@
+flowchart LR
+U[Usuários e Sistemas] --> D[Custom Endpoint<br/>OCI DNS / CNAME / TTL 60]
+D --> P[OIC Gen3 Primário<br/>São Paulo]
+D -. failover .-> S[OIC Gen3 Standby<br/>Ashburn]
+P <-->|Oracle Managed DR<br/>replicação e sync| S
+P --> PE1[Private Endpoint] --> R[ADB · DB · Object Storage · Functions · API GW · OKE · Vault]
+S --> PE2[Private Endpoint] --> R
+P & S --> O[Monitoring · Logging · Events → Alarms → Notifications]
+I[Git → Plan → Apply → Deploy → DR Sync] --> P & S
