@@ -17,6 +17,14 @@ Solução de automação para Oracle Integration Cloud Gen3 em duas regiões OCI
 - Private Endpoint para saída OIC a recursos privados; Connectivity Agents apenas para alvos sem caminho privado.
 - Terraform para estado declarativo, OCI CLI/REST para ações operacionais e Monitoring/Logging/Events/Notifications para observabilidade.
 
+## OIC Gen3 — Alta Disponibilidade, Resiliência e DR
+
+![Arquitetura High Level OIC Gen3 HA, Resiliência e DR](docs/images/oic-gen3-ha-dr-high-level.png)
+
+## Arquitetura Técnica — OIC Gen3 HA/DR
+
+![Arquitetura Técnica OIC Gen3 HA/DR](docs/images/oic-gen3-ha-dr-technical.png)
+
 ## Modelos de DR: decisão obrigatória
 
 | Tema | Oracle-managed DR | Customer-managed DR |
