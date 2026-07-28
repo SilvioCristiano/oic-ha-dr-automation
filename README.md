@@ -62,6 +62,31 @@ outputs/         # outputs esperados
 
 ## Configuração rápida
 
+Para provisionar e executar a configuração pós-provisionamento por um único ponto de entrada:
+
+```bash
+cd project
+cp terraform/envs/prod/terraform.tfvars.example terraform/envs/prod/terraform.tfvars
+# Edite terraform.tfvars e crie o arquivo local oic-automation.env a partir das variáveis abaixo.
+bash scripts/provision-all.sh --auto-approve --sync
+```
+
+O orquestrador executa `init`, `validate`, `plan`, `apply`, aguarda as instâncias OIC, valida a rede privada e sincroniza metadados/parâmetros quando as URLs e o token OIC forem fornecidos. O arquivo `oic-automation.env` é local e não deve ser versionado.
+
+Ao final de cada componente, o console apresenta `✅` em verde e pergunta `Confirma continuar para a próxima etapa? [Y/N]`. Responder `N` encerra o workflow de forma segura, sem executar a etapa seguinte.
+
+Exemplo mínimo de `oic-automation.env` para a sincronização inicial:
+
+```bash
+OIC_EXPORT_URL=https://primary.example/api/export
+OIC_IMPORT_URL=https://secondary.example/api/import
+PRIMARY_SCHEDULE_URL=https://primary.example/api/schedules
+SECONDARY_SCHEDULE_URL=https://secondary.example/api/schedules
+OIC_ACCESS_TOKEN=obtenha-do-cofre-ou-pipeline
+```
+
+Para somente provisionar a base OCI, omita `--sync`. Em Oracle-managed DR, a instância standby e o Private Endpoint correspondente ainda exigem validação no Console antes do corte: isso evita que o script declare pronto um recurso que o provider não configura por API.
+
 ```bash
 cd terraform/envs/prod
 cp terraform.tfvars.example terraform.tfvars

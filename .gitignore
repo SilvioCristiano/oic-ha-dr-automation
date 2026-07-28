@@ -3,6 +3,7 @@
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+oic-automation.env
 *.tfvars.json
 tfplan
 crash.log
