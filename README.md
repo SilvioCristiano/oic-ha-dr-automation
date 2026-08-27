@@ -87,6 +87,12 @@ OIC_ACCESS_TOKEN=obtenha-do-cofre-ou-pipeline
 
 Para somente provisionar a base OCI, omita `--sync`. Em Oracle-managed DR, a instância standby e o Private Endpoint correspondente ainda exigem validação no Console antes do corte: isso evita que o script declare pronto um recurso que o provider não configura por API.
 
+### Ativação do workflow agendado de sincronização
+
+O workflow `.github/workflows/oic-dr-sync.yml` é **desativado por padrão para execuções agendadas**, evitando alertas de falha enquanto a integração ainda não foi configurada. Antes de ativá-lo, cadastre em **GitHub > Settings > Secrets and variables > Actions** os secrets `OIC_EXPORT_URL`, `OIC_IMPORT_URL` e `OIC_ACCESS_TOKEN`.
+
+Após validar uma execução manual com `confirm_sync` marcado, crie a variável de repositório `OIC_DR_SYNC_ENABLED` com o valor `true`. A partir daí, a sincronização será executada a cada 30 minutos. Para pausar o agendamento sem remover secrets, altere a variável para `false` ou remova-a.
+
 ```bash
 cd terraform/envs/prod
 cp terraform.tfvars.example terraform.tfvars

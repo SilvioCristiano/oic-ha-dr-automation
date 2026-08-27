@@ -1,14 +1,45 @@
 name: OIC DR metadata synchronization
 on:
   workflow_dispatch:
+    inputs:
+      confirm_sync:
+        description: 'Confirme que os endpoints e secrets de OIC estão configurados'
+        required: true
+        default: false
+        type: boolean
   schedule:
     - cron: '*/30 * * * *'
 jobs:
   sync:
+    # Scheduled synchronization is opt-in. Without this repository variable,
+    # scheduled runs are skipped instead of failing and sending false alarms.
+    if: github.event_name == 'workflow_dispatch' || vars.OIC_DR_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4
+      - name: Validate synchronization configuration
+        env:
+          OIC_EXPORT_URL: ${{ secrets.OIC_EXPORT_URL }}
+          OIC_IMPORT_URL: ${{ secrets.OIC_IMPORT_URL }}
+          OIC_ACCESS_TOKEN: ${{ secrets.OIC_ACCESS_TOKEN }}
+          CONFIRM_SYNC: ${{ inputs.confirm_sync }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$CONFIRM_SYNC" != "true" ]; then
+            echo "::error title=Confirmação necessária::Marque confirm_sync para executar manualmente a sincronização."
+            exit 1
+          fi
+          missing=""
+          for variable in OIC_EXPORT_URL OIC_IMPORT_URL OIC_ACCESS_TOKEN; do
+            if [ -z "${!variable}" ]; then
+              missing="$missing $variable"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=OIC DR sync não configurado::Configure os GitHub Actions secrets:$missing"
+            echo "Para habilitar o agendamento, defina a variável do repositório OIC_DR_SYNC_ENABLED como true somente após configurar os secrets."
+            exit 1
+          fi
       - name: Synchronize metadata
         env:
           OIC_EXPORT_URL: ${{ secrets.OIC_EXPORT_URL }}
